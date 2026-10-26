@@ -1,12 +1,19 @@
 # eikonal.pdf — 基础框架
 
-> 状态：design；第一版只做只读查看器，先不实现代码。
+> 状态：**Phase 1 已实现**（2026-10-26）。下面的设计保留为范围与取舍的依据；
+> 实现注记见每节末尾的「实现」段和本文末尾的「实现状态」。
 > 目标包：`pdf`；ASDF 系统：`eikonal.pdf`。
 
 ## 0. 一句话
 
 **第一版是一个只读 PDF 页面查看器：用外部 CLI 把页面栅格化成 PNG，再用 eikonal 的
 image object 显示；不解析 PDF 对象，不做批注/书签。**
+
+> 实现：页面对象是 `PDF-PAGE`，直接实现 `EIKONAL.API` 的 inline object 协议，
+> 不依赖 `eikonal.image` 包。PNG 解码仍交给 CLIM 的
+> `MAKE-PATTERN-FROM-BITMAP-FILE`；可选的 `eikonal.clim.bitmaps` 在第一次绘制时
+> 才加载，缺它时页面按 PNG 头尺寸留位并画占位框，不会让缓冲区打不开。
+
 
 这是刻意的分层：
 
@@ -81,18 +88,23 @@ eikonal.pdf/
  :provides (:modes ("pdf-mode")))
 ```
 
-ASDF：
+ASDF（实际顺序与依赖；`document` 放在 `backend-cli` 前面，后端方法要引用
+`pdf-document` 类）：
 
 ```lisp
 (defsystem "eikonal.pdf"
   :license "BSD"
   :description "Read-only PDF viewer for eikonal"
-  :depends-on ("eikonal.api" "eikonal.clim")
+  ;; EIKONAL.EDITOR 只用于 SHOW-BUFFER / CLOSE-BUFFER / buffer 命名这几个
+  ;; api 还没导出的入口；其余走 EIKONAL.API 与 CLIM。
+  :depends-on ("eikonal.api" "eikonal.clim" "eikonal.editor"
+               "eikonal.esclados.utilities" "eikonal.text.editing"
+               "bordeaux-threads")
   :serial t
   :components ((:file "packages")
                (:file "backend")
-               (:file "backend-cli")
                (:file "document")
+               (:file "backend-cli")
                (:file "render")
                (:file "page-object")
                (:file "external")
@@ -102,6 +114,7 @@ ASDF：
 
 第一版只有一个系统。以后批注/书签的对象级后端拆成 `pdf-kit` 或
 `eikonal.pdf.core`，不塞进这个 UI 系统。
+
 
 ## 3. 后端协议
 
@@ -170,7 +183,7 @@ pdftoppm (poppler-utils)
   - `inline-object-p` → `t`
   - `inline-object-metrics` → PNG 的宽高
   - `draw-inline-object` → 画 PNG pattern
-- 一个 `pdf-mode` 缓冲区第一版只放**当前一页**的 `pdf-page` 对象；
+- 一个 `pdf-mode` 缓冲区第一版放一行状态 header + **当前一页**的 `pdf-page` 对象；
 - 翻页时替换对象，不保留所有页的对象；
 - 以后批注层可以在这个对象上叠加矢量绘制，不需要改文档模型。
 
@@ -224,6 +237,10 @@ pdf-render-page(document, page, dpi)
 ```
 
 第一版不要求连续滚动；一页一屏，翻页时替换对象。
+
+> 实现：header 常驻在缓冲区第 0 行（普通文本），第 1 行是唯一的 `pdf-page` 对象。
+> 这样光标落在 header 上是正常高度，不会在整页上画一根竖线；页码/百分比/DPI 同时
+> 也由打开、翻页、缩放后的 minibuffer 状态消息显示。
 
 按键：
 
@@ -452,3 +469,51 @@ Poppler / MuPDF 后端），`eikonal.pdf` 只保留 UI。
 3. 后端优先 `pdftoppm` 还是 `mutool`？建议 `pdftoppm`，`mutool` fallback。
 4. 缓存目录是否放 `~/.eikonal.d/cache/pdf/`？建议是。
 5. 是否需要 `pdf-fit-width` 进第一版？建议可选，不阻塞核心。
+
+实现时五条都按建议落地；`pdf-fit-width` 也做了。
+
+## 15. 实现状态（2026-10-26）
+
+Phase 1 完成，代码与测试都在本仓库：
+
+```text
+backend.lisp       协议、条件、后端缓存
+document.lisp      文档、mtime/size、缓存 key
+backend-cli.lisp   pdfinfo / pdftoppm / mutool
+render.lisp        原子渲染、PNG 头校验、缓存、锁、LRU
+page-object.lisp   pdf-page（inline object）、延迟解码、占位
+external.lisp      外部查看器 argv
+mode.lisp          pdf-mode、缓冲区内状态
+commands.lisp      命令、按键、缓冲区生命周期
+tests/check-pdf.lisp
+```
+
+实际取舍与设计的小差异：
+
+- 后端协议多了 `PDF-BACKEND-METADATA`（一次返回页数/加密/页面尺寸）和
+  `PDF-BACKEND-RENDER-PAGE`（只负责把一页写成 PNG）；`PDF-RENDER-PAGE` 仍是对外的
+  统一入口，管缓存和原子替换。
+- `pdf-page` 的 PNG 解码是延迟的，且 `eikonal.clim.bitmaps` 可选；缺 bitmap reader
+  时显示占位框，而不是报错。
+- 页面状态放在 buffer-local properties（`pdf-buffer-document` /
+  `pdf-buffer-page-number` / `pdf-buffer-dpi` / `pdf-buffer-page`），没有单独的
+  mode-state 类；关闭缓冲区由 `buffer-closed-hook` 释放 pattern。
+- `pdf-reload-page` 用 `:OUTPUT` 走临时文件 + rename，后端失败时旧缓存页仍在。
+- `pdf-fit-width` 已实现，按第一页 MediaBox 与编辑窗格宽度算 DPI；页面尺寸只有
+  pdfinfo 报的第一页，后续页按它估。
+- `M-x pdf-open` 不注册 `.pdf` 文件类型，`C-x C-f` 仍会按文本读（设计 §8 的
+  建议 1）。
+- 已知 API 缺口：`show-buffer` / `close-buffer` / `unique-buffer-name` /
+  `editor-window`，以及打开 PDF 时把收起的编辑区展开的 `set-editor-visible` /
+  `frame-editor-visible-p`，仍从 `eikonal.editor.base` 内部调用；
+  `eikonal.api` 补上这些入口后可以去掉 `eikonal.editor` 依赖。
+
+测试：
+
+```sh
+sbcl --non-interactive --load tests/check-pdf.lisp
+```
+
+覆盖 56 项：后端选择、页数/尺寸、首次渲染、缓存命中、缓存失效、PNG 尺寸、
+pattern、buffer 翻页/只读/单对象、损坏/加密、缺工具、mutool fallback、缓存裁剪、
+外部查看器 argv、命令与模式注册。
