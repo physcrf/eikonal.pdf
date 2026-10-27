@@ -82,6 +82,17 @@
    #:pdf-page-release
    #:pdf-page-decode-error
 
+   ;; pdf-image: lightweight page reference for documents
+   #:pdf-image
+   #:make-pdf-image
+   #:pdf-image-path
+   #:pdf-image-page
+   #:pdf-image-dpi
+   #:pdf-image-page-object
+   #:pdf-image-error
+   #:pdf-image-release-page
+   #:pdf-image-resolved-path
+
    ;; mode / buffer-local state
    #:pdf-mode
    #:pdf-mode-table

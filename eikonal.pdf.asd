@@ -23,6 +23,7 @@
                (:file "backend-cli")
                (:file "render")
                (:file "page-object")
+               (:file "pdf-image")
                (:file "external")
                (:file "mode")
                (:file "commands")))
