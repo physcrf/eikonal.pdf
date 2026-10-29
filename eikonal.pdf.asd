@@ -11,6 +11,7 @@
   ;; which eikonal.api does not export yet (see README, "API gap").  Everything
   ;; else goes through EIKONAL.API and CLIM.
   :depends-on ("eikonal.api"
+               "eikonal.typesetting"
                "eikonal.clim"
                "eikonal.editor"
                "eikonal.esclados.utilities"
@@ -26,4 +27,5 @@
                (:file "pdf-image")
                (:file "external")
                (:file "mode")
+               (:file "write")
                (:file "commands")))

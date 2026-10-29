@@ -21,6 +21,7 @@
    #:pdf-close-document
    #:pdf-page-count
    #:pdf-page-size
+   #:write-text-pdf
    #:pdf-render-page
    #:pdf-backend-metadata
    #:pdf-backend-render-page
