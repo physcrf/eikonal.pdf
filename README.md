@@ -110,6 +110,18 @@ and invalidation, the page object's metrics/pattern, buffer paging/read-only
 state, corrupt/encrypted errors, missing tools, mutool fallback, cache pruning,
 external-viewer argv, and command registration.
 
+## Minimal text export
+
+`pdf:write-text-pdf` lays a document out with the typeset kernel and writes a
+minimal Helvetica text PDF (one page per typeset page). It is deliberately not a
+full PDF writer: no fonts beyond Helvetica, no images, no `.eikon` parsing.
+
+```lisp
+(pdf:write-text-pdf #p"/tmp/page.pdf" document)
+```
+
+See `tests/check-pdf-write.lisp`.
+
 ## Known API gap
 
 The UI uses a few editor operations that `eikonal.api` does not export yet:
