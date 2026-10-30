@@ -41,7 +41,7 @@ M-x load-package pdf
 ```
 
 `M-x install-package` works too, but it expects a directory archive: put/copy
-this checkout under `pdf-0.1.0/` inside one of the package archives
+this checkout under `pdf-0.1.9/` inside one of the package archives
 (`~/.eikonal.d/archives/<name>/`) first. Plain `(asdf:load-system "eikonal.pdf")`
 remains the shortest path during development.
 
