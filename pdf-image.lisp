@@ -114,3 +114,9 @@
   :inherit-from t)
 
 (api:register-document-object-kind :pdf-image (find-package :pdf))
+
+;; 包卸载时把对象类型摘掉；否则重建同名包会撞上旧 kind（见 EIKONAL.LINK 的 teardown）。
+(api:register-package-lifecycle "pdf"
+  :teardown (lambda (descriptor)
+              (declare (ignore descriptor))
+              (api:unregister-document-object-kind :pdf-image)))
