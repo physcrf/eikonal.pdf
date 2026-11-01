@@ -26,7 +26,7 @@ it on first use means the PDF package itself still loads in a build without it."
          (setf *pdf-bitmap-support* :failed)
          nil)))))
 
-(defclass pdf-page (api:image-object)
+(defclass pdf-page ()
   ((document :initarg :document :reader pdf-page-document)
    (number :initarg :number :reader pdf-page-number)
    (dpi :initarg :dpi :reader pdf-page-dpi)

@@ -25,6 +25,7 @@
                (:file "render")
                (:file "page-object")
                (:file "pdf-image")
+               (:file "platform")
                (:file "external")
                (:file "mode")
                (:file "write")

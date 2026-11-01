@@ -7,6 +7,10 @@ rendered one page at a time by an external CLI, and displayed as a CLIM pattern 
 a read-only buffer. There is no native PDF parser yet; annotations, bookmarks,
 text selection, search, forms, and editing remain out of scope.
 
+The package also registers the `:pdf-page` platform tool (`platform.lisp`):
+`platform-render-page` in core dispatches through `find-platform-provider`, and
+the PDF package supplies validation/rendering and unregisters it on teardown.
+
 ## Requirements
 
 - SBCL and the sibling eikonal checkout (`eikonal.api`, `eikonal.clim`).
