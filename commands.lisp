@@ -133,7 +133,7 @@ NIL frame means \"do not attach a view\", which is exactly what we want then."
          (base-name (format nil "*PDF: ~a*" (file-namestring path)))
          (buffer (api:make-empty-standard-buffer)))
     (setf (eikonal.esclados.utils:name buffer)
-          (eikonal.editor.base::unique-buffer-name frame base-name))
+          (api:unique-buffer-name frame base-name))
     (setf (pdf-buffer-document buffer) document
           (pdf-buffer-page-number buffer) page
           (pdf-buffer-dpi buffer) dpi)
@@ -157,14 +157,14 @@ status but no page.  SWITCH-TO-BUFFER-BY-NAME does the same for C-x b."
     ;; normally runs long after that; a REPL call before RUN-FRAME-TOP-LEVEL is
     ;; the one case where it cannot, and that call should still open the buffer.
     (ignore-errors
-     (unless (eikonal.editor.base::frame-editor-visible-p frame)
-       (eikonal.editor.base::set-editor-visible frame t))))
+     (unless (api:frame-editor-visible-p frame)
+       (api:set-editor-visible frame t))))
   frame)
 
 (defun %show-pdf-buffer (buffer &optional (frame eikonal.clim:*application-frame*))
   (when (and frame (%usable-frame-p frame))
     (%ensure-editor-visible frame)
-    (eikonal.editor.base::show-buffer buffer frame))
+    (api:show-buffer buffer frame))
   buffer)
 
 (defun pdf-refresh-document (buffer)
@@ -264,7 +264,7 @@ file changed on disk since it was read, the document and page are refreshed."
   (let* ((frame eikonal.clim:*application-frame*)
          (pane (and frame
                     (ignore-errors
-                     (eikonal.editor.base::editor-window frame)))))
+                     (api:editor-window frame)))))
     (and pane
          (ignore-errors
           (round (eikonal.clim:bounding-rectangle-width pane))))))
@@ -338,7 +338,7 @@ temporary file and rename, so a backend failure leaves the old page available."
   "Close BUFFER (default: the current one) through the editor's normal path."
   (let ((buffer (or buffer (api:current-buffer))))
     (when (and buffer (pdf-buffer-document buffer))
-      (eikonal.editor.base::close-buffer buffer)))
+      (api:close-buffer buffer)))
   nil)
 
 ;;; ---------------------------------------------------------------------------
