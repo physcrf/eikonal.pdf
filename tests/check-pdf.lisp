@@ -156,8 +156,8 @@
                (string= "*PDF: three-pages.pdf*"
                         (eikonal.esclados.utils:name buffer)))
         (check "缓冲区是 pdf-mode"
-               (eq (eikonal.base:buffer-mode buffer) pdf:pdf-mode))
-        (check "缓冲区只读" (eikonal.base:buffer-read-only-p buffer))
+               (eq (eikonal.api:buffer-mode buffer) pdf:pdf-mode))
+        (check "缓冲区只读" (eikonal.api:buffer-read-only-p buffer))
         (check "缓冲区是 header + 一页对象"
                (and (= 2 (eikonal.cluffer:line-count buffer))
                     (string= "three-pages.pdf  第 1/3 页  100%（96 DPI）"
@@ -190,7 +190,7 @@
                                 (eikonal.cluffer:find-line buffer 0))
                                'string)))
         (check "翻页保留只读"
-               (eikonal.base:buffer-read-only-p buffer))
+               (eikonal.api:buffer-read-only-p buffer))
 
         (pdf:pdf-zoom-in buffer)
         (check "放大到下一档 DPI" (= 120 (pdf:pdf-buffer-dpi buffer))
@@ -224,8 +224,8 @@
       (let ((eikonal.clim:*application-frame* nil))
         (let ((buffer (pdf:pdf-open (fixture "one-page.pdf"))))
           (check "pdf-open 建出 pdf-mode 缓冲区"
-                 (and (eq (eikonal.base:buffer-mode buffer) pdf:pdf-mode)
-                      (eikonal.base:buffer-read-only-p buffer)
+                 (and (eq (eikonal.api:buffer-mode buffer) pdf:pdf-mode)
+                      (eikonal.api:buffer-read-only-p buffer)
                       (= 1 (pdf:pdf-buffer-page-number buffer))))
           (check "同一路径复用缓冲区"
                  (eq buffer (pdf:pdf-open (fixture "one-page.pdf"))))
@@ -337,7 +337,7 @@
 ;;; ---------------------------------------------------------------------------
 
 (check "pdf-mode 已登记"
-       (not (null (eikonal.base:find-mode "pdf-mode"))))
+       (not (null (eikonal.api:find-mode "pdf-mode"))))
 (check "pdf-open 命令已定义" (fboundp 'pdf::com-pdf-open))
 (check "pdf-next-page 命令已定义" (fboundp 'pdf::com-pdf-next-page))
 (check "命令表存在"

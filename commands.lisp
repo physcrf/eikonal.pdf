@@ -73,10 +73,10 @@ Only the common `~` and `~/...` forms are expanded; `~user` is left to the OS."
 The header is ordinary text, so the caret on line 0 is a normal-height block
 instead of a bar the full height of the page.  Both edits happen with the
 read-only flag temporarily lifted; it is restored on the way out."
-  (let ((read-only (eikonal.base:buffer-read-only-p buffer)))
+  (let ((read-only (eikonal.api:buffer-read-only-p buffer)))
     (unwind-protect
          (progn
-           (setf (eikonal.base:buffer-read-only-p buffer) nil)
+           (setf (eikonal.api:buffer-read-only-p buffer) nil)
            (%erase-pdf-buffer buffer)
            (api:insert-nodes-at-cursor
             buffer (api:point buffer)
@@ -84,7 +84,7 @@ read-only flag temporarily lifted; it is restored on the way out."
                   (api:make-line-break)
                   (api:make-inline-object page)))
            (eikonal.text.editing:move-cursor-to-line (api:point buffer) 0 0))
-      (setf (eikonal.base:buffer-read-only-p buffer) read-only)))
+      (setf (eikonal.api:buffer-read-only-p buffer) read-only)))
   buffer)
 
 (defun pdf-show-page (buffer page &key dpi (message t) (refresh t))
@@ -137,9 +137,9 @@ NIL frame means \"do not attach a view\", which is exactly what we want then."
     (setf (pdf-buffer-document buffer) document
           (pdf-buffer-page-number buffer) page
           (pdf-buffer-dpi buffer) dpi)
-    (eikonal.editor.base:set-buffer-mode buffer pdf-mode frame)
+    (eikonal.api:set-buffer-mode buffer pdf-mode frame)
     (pdf-show-page buffer page :dpi dpi :message nil :refresh nil)
-    (eikonal.base:enable-minor-mode buffer eikonal.base:read-only-mode)
+    (eikonal.api:enable-minor-mode buffer eikonal.api:read-only-mode)
     buffer))
 
 ;;; ---------------------------------------------------------------------------
@@ -385,7 +385,7 @@ temporary file and rename, so a backend failure leaves the old page available."
           (pdf-buffer-document buffer) nil))
   nil)
 
-(eikonal.base:add-hook 'eikonal.base:buffer-closed-hook #'pdf-buffer-closed)
+(eikonal.api:add-hook 'eikonal.api:buffer-closed-hook #'pdf-buffer-closed)
 
 ;;; ---------------------------------------------------------------------------
 ;;; Commands
