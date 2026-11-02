@@ -126,18 +126,17 @@ full PDF writer: no fonts beyond Helvetica, no images, no `.eikon` parsing.
 
 See `tests/check-pdf-write.lisp`.
 
-## Known API gap
+## API boundary (v12)
 
-The UI uses a few editor operations that `eikonal.api` does not export yet:
-`show-buffer`, `close-buffer`, `unique-buffer-name`, `editor-window` (fit-width),
-and `set-editor-visible` / `frame-editor-visible-p` (opening a PDF reveals the
-editor column when chat fills the frame). They are called as
-`eikonal.editor.base::...` for now. Buffer naming uses
-`eikonal.esclados.utils:name`; read-only/minor-mode and the buffer-closed hook
-come from `eikonal.base`. The system therefore depends on `eikonal.editor`,
-`eikonal.esclados.utilities`, `eikonal.text.editing` and `bordeaux-threads`
-explicitly. Everything else goes through `eikonal.api`, `eikonal.clim`, and the
-backend protocol. When the API grows a `show-buffer`/`open-buffer-for-mode`
-entry point, those calls shrink to the public surface.
+The UI used to reach into `eikonal.editor.base::` for `show-buffer`,
+`close-buffer`, `unique-buffer-name`, `editor-window` (fit-width), and
+`set-editor-visible` / `frame-editor-visible-p` (opening a PDF reveals the
+editor column when chat fills the frame). Since API v12 those six are exported
+by `eikonal.api`, and `commands.lisp` calls them through that public surface —
+no `::` reads remain. Buffer naming still uses `eikonal.esclados.utils:name`;
+read-only/minor-mode and the buffer-closed hook come from `eikonal.base`. The
+system therefore depends on `eikonal.editor`, `eikonal.esclados.utilities`,
+`eikonal.text.editing` and `bordeaux-threads` explicitly. Everything else goes
+through `eikonal.api`, `eikonal.clim`, and the backend protocol.
 
 The design is in [docs/design.md](docs/design.md).
