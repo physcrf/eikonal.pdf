@@ -1,5 +1,5 @@
 (:name "pdf"
- :version "0.3.0"
+ :version "0.4.0"
  :api-version 13
  :kind :runtime
  :description "Read-only PDF viewer for eikonal"
