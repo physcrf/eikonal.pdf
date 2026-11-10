@@ -22,6 +22,17 @@
 (defvar *checks* 0)
 (defvar *failures* 0)
 
+(defun buffer-elements (buffer)
+  "BUFFER 的页面元素：字符串、`:line` 与对象，按节点顺序（与 INSERT-DOCUMENT 同一套）。"
+  (loop for index below (eikonal.document:document-node-count buffer)
+        for node = (eikonal.document:document-node-at buffer index)
+        for kind = (eikonal.document:node-kind node)
+        collect (case kind
+                  (:text (eikonal.document:node-text node))
+                  (:line-break :line)
+                  (:inline-object (eikonal.document:node-object node))
+                  (t (eikonal.document:node-plain-text node)))))
+
 (defun check (name ok &optional detail)
   (incf *checks*)
   (unless ok (incf *failures*))
@@ -150,45 +161,33 @@
       ;; -------------------------------------------------------------------
       ;; Buffer / paging
       ;; -------------------------------------------------------------------
-      (let* ((buffer (pdf:pdf-make-buffer three :frame nil))
-             (line (eikonal.cluffer:find-line buffer 0)))
+      (let ((buffer (pdf:pdf-make-buffer three :frame nil)))
         (check "缓冲区名带 PDF 文件名"
                (string= "*PDF: three-pages.pdf*"
                         (eikonal.esclados.utils:name buffer)))
         (check "缓冲区是 pdf-mode"
                (eq (eikonal.api:buffer-mode buffer) pdf:pdf-mode))
         (check "缓冲区只读" (eikonal.api:buffer-read-only-p buffer))
-        (check "缓冲区是 header + 一页对象"
-               (and (= 2 (eikonal.cluffer:line-count buffer))
-                    (string= "three-pages.pdf  第 1/3 页  100%（96 DPI）"
-                             (coerce (eikonal.cluffer:items
-                                      (eikonal.cluffer:find-line buffer 0))
-                                     'string))
-                    (= 1 (length (coerce
-                                  (eikonal.cluffer:items
-                                   (eikonal.cluffer:find-line buffer 1))
-                                  'list)))
-                    (typep (pdf:pdf-buffer-page buffer) 'pdf:pdf-page)))
-        (check "初始页号 1" (= 1 (pdf:pdf-buffer-page-number buffer)))
-        (check "页面对象就是缓冲区第 1 行的 item"
-               (eq (pdf:pdf-buffer-page buffer)
-                   (first (coerce (eikonal.cluffer:items
-                                   (eikonal.cluffer:find-line buffer 1))
-                                  'list))))
+        (let ((elements (buffer-elements buffer)))
+          (check "缓冲区是 header + 一页对象"
+                 (and (= 2 (1+ (count :line elements)))
+                      (string= "three-pages.pdf  第 1/3 页  100%（96 DPI）"
+                               (eikonal.api:buffer-line-string buffer 0))
+                      (= 1 (count-if (lambda (e) (typep e 'pdf:pdf-page)) elements))
+                      (typep (pdf:pdf-buffer-page buffer) 'pdf:pdf-page)))
+          (check "页面对象就是缓冲区第 1 行的元素"
+                 (eq (pdf:pdf-buffer-page buffer)
+                     (find-if (lambda (e) (typep e 'pdf:pdf-page)) elements))))
 
+        (check "初始页号 1" (= 1 (pdf:pdf-buffer-page-number buffer)))
         (pdf:pdf-show-page buffer 2 :message nil :refresh nil)
-        (check "翻页后仍只有一个页面对象"
-               (and (= 2 (pdf:pdf-buffer-page-number buffer))
-                    (= 2 (eikonal.cluffer:line-count buffer))
-                    (= 1 (length (coerce
-                                  (eikonal.cluffer:items
-                                   (eikonal.cluffer:find-line buffer 1))
-                                  'list)))))
+        (let ((elements (buffer-elements buffer)))
+          (check "翻页后仍只有一个页面对象"
+                 (and (= 2 (pdf:pdf-buffer-page-number buffer))
+                      (= 2 (1+ (count :line elements)))
+                      (= 1 (count-if (lambda (e) (typep e 'pdf:pdf-page)) elements)))))
         (check "翻页后 header 更新"
-               (search "第 2/3 页"
-                       (coerce (eikonal.cluffer:items
-                                (eikonal.cluffer:find-line buffer 0))
-                               'string)))
+               (search "第 2/3 页" (eikonal.api:buffer-line-string buffer 0)))
         (check "翻页保留只读"
                (eikonal.api:buffer-read-only-p buffer))
 
