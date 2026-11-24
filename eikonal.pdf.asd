@@ -7,9 +7,10 @@
 (defsystem "eikonal.pdf"
   :license "BSD"
   :description "Read-only PDF viewer for eikonal"
-  ;; EIKONAL.EDITOR is used for SHOW-BUFFER / CLOSE-BUFFER / buffer naming,
-  ;; which eikonal.api does not export yet (see README, "API gap").  Everything
-  ;; else goes through EIKONAL.API and CLIM.
+  ;; EIKONAL.EDITOR is still on the depends-on list.  The SHOW-BUFFER /
+  ;; CLOSE-BUFFER / buffer-naming entry points it was originally added for are
+  ;; exported by eikonal.api since v12, so this dependency is due a re-audit;
+  ;; everything else goes through EIKONAL.API and CLIM.
   :depends-on ("eikonal.api"
                "eikonal.typesetting"
                "eikonal.clim"
