@@ -108,7 +108,7 @@
                  (format nil "~ax~a" width height)))
         (check "page 的 metrics 来自 PNG"
                (multiple-value-bind (width height)
-                   (eikonal.api:inline-object-metrics page nil)
+                   (eikonal.editor.api:inline-object-metrics page nil)
                  (and (= width (pdf:pdf-page-width page))
                       (= height (pdf:pdf-page-height page)))))
         (let ((again (pdf:make-pdf-page one 1 :dpi 96)))
@@ -141,7 +141,7 @@
       (handler-case (asdf:load-system "eikonal.clim.bitmaps")
         (error () nil))
       (let ((page (pdf:make-pdf-page one 1 :dpi 72)))
-        (check "inline-object-p" (eikonal.api:inline-object-p page))
+        (check "inline-object-p" (eikonal.editor.api:inline-object-p page))
         (check "page 记录页码与 DPI"
                (and (= 1 (pdf:pdf-page-number page))
                     (= 72 (pdf:pdf-page-dpi page))))
@@ -166,13 +166,13 @@
                (string= "*PDF: three-pages.pdf*"
                         (eikonal.esclados.utils:name buffer)))
         (check "缓冲区是 pdf-mode"
-               (eq (eikonal.api:buffer-mode buffer) pdf:pdf-mode))
-        (check "缓冲区只读" (eikonal.api:buffer-read-only-p buffer))
+               (eq (eikonal.editor.api:buffer-mode buffer) pdf:pdf-mode))
+        (check "缓冲区只读" (eikonal.editor.api:buffer-read-only-p buffer))
         (let ((elements (buffer-elements buffer)))
           (check "缓冲区是 header + 一页对象"
                  (and (= 2 (1+ (count :line elements)))
                       (string= "three-pages.pdf  第 1/3 页  100%（96 DPI）"
-                               (eikonal.api:buffer-line-string buffer 0))
+                               (eikonal.editor.api:buffer-line-string buffer 0))
                       (= 1 (count-if (lambda (e) (typep e 'pdf:pdf-page)) elements))
                       (typep (pdf:pdf-buffer-page buffer) 'pdf:pdf-page)))
           (check "页面对象就是缓冲区第 1 行的元素"
@@ -187,9 +187,9 @@
                       (= 2 (1+ (count :line elements)))
                       (= 1 (count-if (lambda (e) (typep e 'pdf:pdf-page)) elements)))))
         (check "翻页后 header 更新"
-               (search "第 2/3 页" (eikonal.api:buffer-line-string buffer 0)))
+               (search "第 2/3 页" (eikonal.editor.api:buffer-line-string buffer 0)))
         (check "翻页保留只读"
-               (eikonal.api:buffer-read-only-p buffer))
+               (eikonal.editor.api:buffer-read-only-p buffer))
 
         (pdf:pdf-zoom-in buffer)
         (check "放大到下一档 DPI" (= 120 (pdf:pdf-buffer-dpi buffer))
@@ -223,8 +223,8 @@
       (let ((eikonal.clim:*application-frame* nil))
         (let ((buffer (pdf:pdf-open (fixture "one-page.pdf"))))
           (check "pdf-open 建出 pdf-mode 缓冲区"
-                 (and (eq (eikonal.api:buffer-mode buffer) pdf:pdf-mode)
-                      (eikonal.api:buffer-read-only-p buffer)
+                 (and (eq (eikonal.editor.api:buffer-mode buffer) pdf:pdf-mode)
+                      (eikonal.editor.api:buffer-read-only-p buffer)
                       (= 1 (pdf:pdf-buffer-page-number buffer))))
           (check "同一路径复用缓冲区"
                  (eq buffer (pdf:pdf-open (fixture "one-page.pdf"))))
@@ -336,7 +336,7 @@
 ;;; ---------------------------------------------------------------------------
 
 (check "pdf-mode 已登记"
-       (not (null (eikonal.api:find-mode "pdf-mode"))))
+       (not (null (eikonal.editor.api:find-mode "pdf-mode"))))
 (check "pdf-open 命令已定义" (fboundp 'pdf::com-pdf-open))
 (check "pdf-next-page 命令已定义" (fboundp 'pdf::com-pdf-next-page))
 (check "命令表存在"

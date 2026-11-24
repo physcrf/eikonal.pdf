@@ -3,7 +3,7 @@
 (cl:defpackage #:pdf
   (:use #:common-lisp)
   (:local-nicknames
-   (#:api #:eikonal.api))
+   (#:api #:eikonal.editor.api))
 
   (:export
    ;; backend protocol and conditions

@@ -12,6 +12,7 @@
   ;; exported by eikonal.api since v12, so this dependency is due a re-audit;
   ;; everything else goes through EIKONAL.API and CLIM.
   :depends-on ("eikonal.api"
+               "eikonal.editor.api"
                "eikonal.typesetting"
                "eikonal.clim"
                "eikonal.editor"
