@@ -121,3 +121,9 @@
               (declare (ignore descriptor))
               (api:unregister-document-object-kind :pdf-image)
               (api:unregister-platform-provider :pdf-page)))
+
+;;; `.eikon` 页面构造器登记（EF1 §3.6）。
+(eval-when (:load-toplevel :execute)
+  (eikonal.page:define-page-operator 'make-pdf-image
+                                     :provider :eikonal.pdf
+                                     :documentation "造一个 PDF 页面图片对象。"))
