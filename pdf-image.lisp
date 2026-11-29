@@ -113,7 +113,7 @@
 (eikonal.clim:define-presentation-type pdf-image-type ()
   :inherit-from t)
 
-(api:register-document-object-kind :pdf-image "eikonal.pdf")
+(api:register-document-object-kind :pdf-image :package "eikonal.pdf")
 
 ;; 包卸载时把对象类型摘掉；否则重建同名包会撞上旧 kind（见 EIKONAL.LINK 的 teardown）。
 (api:register-package-lifecycle "pdf"
