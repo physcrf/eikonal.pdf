@@ -12,6 +12,7 @@
   ;; exported by eikonal.api since v12, so this dependency is due a re-audit;
   ;; everything else goes through EIKONAL.API and CLIM.
   :depends-on ("eikonal.api"
+               "eikonal.image"
                "eikonal.editor.api"
                "eikonal.typesetting"
                "eikonal.clim"
@@ -27,6 +28,7 @@
                (:file "render")
                (:file "page-object")
                (:file "pdf-image")
+               (:file "image-provider")
                (:file "platform")
                (:file "external")
                (:file "mode")

@@ -4,8 +4,7 @@
 (load (merge-pathnames "../../eikonal/dev/bootstrap.lisp" *load-truename*))
 (handler-bind ((warning #'muffle-warning))
   (ql:quickload "eikonal.pdf" :silent t))
-(load (merge-pathnames "../../eikonal/dev/audits/audit-support.lisp"
-                       *load-truename*))
+(load (merge-pathnames "test-support.lisp" *load-truename*))
 
 (let* ((path (merge-pathnames "eikonal-t9b-sample.pdf"
                               (uiop:temporary-directory)))

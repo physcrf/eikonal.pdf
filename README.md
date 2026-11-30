@@ -11,9 +11,17 @@ The package also registers the `:pdf-page` platform tool (`platform.lisp`):
 `platform-render-page` in core dispatches through `find-platform-provider`, and
 the PDF package supplies validation/rendering and unregisters it on teardown.
 
+Since IMG1 (2026-11-30) it also registers the `:PDF` screen provider for
+`eikonal.image:image-object` (`image-provider.lisp`). Documents can therefore
+store `(make-image "paper.pdf" :page N)` as a first-class image object: the
+object saves/sorts without this package, while this package supplies page size
+and the raster pattern. The older `pdf-image` / `make-pdf-image` object remains
+for compatibility.
+
 ## Requirements
 
-- SBCL and the sibling eikonal checkout (`eikonal.api`, `eikonal.clim`).
+- SBCL and the sibling eikonal checkout (`eikonal.api`, `eikonal.clim`,
+  `eikonal.image`).
 - One of:
   - `poppler-utils` (`pdfinfo` + `pdftoppm`), preferred; or
   - `mupdf-tools` (`mutool`), used when poppler is absent.

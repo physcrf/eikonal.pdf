@@ -47,7 +47,7 @@
     (unless (%pdf-image-page-object object)
       (handler-case
           (let* ((path (pdf-image-resolved-path object))
-                 (document (pdf-open-document path)))
+                 (document (pdf-open-document (pdf-require-backend) path)))
             (setf (%pdf-image-page-object object)
                   (make-pdf-page document (pdf-image-page object)
                                  :dpi (pdf-image-dpi object))
@@ -120,7 +120,9 @@
   :teardown (lambda (descriptor)
               (declare (ignore descriptor))
               (api:unregister-document-object-kind :pdf-image)
-              (api:unregister-platform-provider :pdf-page)))
+              (api:unregister-platform-provider :pdf-page)
+              ;; IMG-R3：摘掉 :PDF 屏幕 provider，避免包卸载后 image 还指向本包函数。
+              (eikonal.image:unregister-image-format-provider :pdf)))
 
 ;;; `.eikon` 页面构造器登记（EF1 §3.6）。
 (eval-when (:load-toplevel :execute)
