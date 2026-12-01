@@ -164,7 +164,7 @@
       (let ((buffer (pdf:pdf-make-buffer three :frame nil)))
         (check "缓冲区名带 PDF 文件名"
                (string= "*PDF: three-pages.pdf*"
-                        (eikonal.esclados.utils:name buffer)))
+                        (eikonal.editor.api:buffer-name buffer)))
         (check "缓冲区是 pdf-mode"
                (eq (eikonal.editor.api:buffer-mode buffer) pdf:pdf-mode))
         (check "缓冲区只读" (eikonal.editor.api:buffer-read-only-p buffer))

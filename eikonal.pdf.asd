@@ -7,17 +7,15 @@
 (defsystem "eikonal.pdf"
   :license "BSD"
   :description "Read-only PDF viewer for eikonal"
-  ;; EIKONAL.EDITOR is still on the depends-on list.  The SHOW-BUFFER /
-  ;; CLOSE-BUFFER / buffer-naming entry points it was originally added for are
-  ;; exported by eikonal.api since v12, so this dependency is due a re-audit;
-  ;; everything else goes through EIKONAL.API and CLIM.
+  ;; Everything goes through EIKONAL.EDITOR.API and CLIM: SHOW-BUFFER /
+  ;; CLOSE-BUFFER / BUFFER-NAME / FRAME-MAIN-SURFACE-PANE are exported since
+  ;; v12, so neither EIKONAL.EDITOR nor the vendored ESCLADOS internals are
+  ;; direct dependencies any more.
   :depends-on ("eikonal.api"
                "eikonal.image"
                "eikonal.editor.api"
                "eikonal.typesetting"
                "eikonal.clim"
-               "eikonal.editor"
-               "eikonal.esclados.utilities"
                "eikonal.text.editing"
                "bordeaux-threads")
   :serial t

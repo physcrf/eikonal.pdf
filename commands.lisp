@@ -117,12 +117,14 @@ the previous page on screen.  DPI defaults to the buffer's current value."
 (defun %usable-frame-p (frame)
   "True for a real eikonal frame, not CLIM's DEFAULT-APPLICATION placeholder.
 
-Outside the GUI, *APPLICATION-FRAME* is a default application with no BUFFERS
-method.  Treating that as a frame made PDF-MAKE-BUFFER fail in REPL tests; a
-NIL frame means \"do not attach a view\", which is exactly what we want then."
+Outside the GUI, *APPLICATION-FRAME* is a default application that has no main
+surface pane.  Treating that as a frame made PDF-MAKE-BUFFER fail in REPL tests;
+a NIL frame means \"do not attach a view\", which is exactly what we want then.
+The accessor is the public one: eikonal.editor.api exports it, so this package
+no longer reaches into esclados."
   (and frame
        (handler-case
-           (progn (eikonal.esclados.frame:buffers frame) t)
+           (progn (api:frame-main-surface-pane frame) t)
          (error () nil))))
 
 (defun pdf-make-buffer (document &key (page 1) (dpi 96)
@@ -132,7 +134,7 @@ NIL frame means \"do not attach a view\", which is exactly what we want then."
          (path (pdf-document-path document))
          (base-name (format nil "*PDF: ~a*" (file-namestring path)))
          (buffer (api:make-empty-standard-buffer)))
-    (setf (eikonal.esclados.utils:name buffer)
+    (setf (api:buffer-name buffer)
           (api:unique-buffer-name frame base-name))
     (setf (pdf-buffer-document buffer) document
           (pdf-buffer-page-number buffer) page
