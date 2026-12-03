@@ -17,7 +17,9 @@ Since IMG1 (2026-11-30) it also registers the `:PDF` screen provider for
 store `(make-image "paper.pdf" :page N)` as a first-class image object: the
 object saves/sorts without this package, while this package supplies page size
 and the raster pattern. The older `pdf-image` / `make-pdf-image` object remains
-for compatibility.
+for compatibility; `.eikon` pages use the short `pdf-image` constructor, which
+serialization writes. `make-pdf-image` stays a Lisp constructor but is no longer
+a page operator.
 
 ## Requirements
 

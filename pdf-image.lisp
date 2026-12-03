@@ -17,6 +17,13 @@
   "造一个 PDF 引用对象；PATH 可以相对当前文档目录。"
   (make-instance 'pdf-image :path path :page page :dpi dpi))
 
+(defun pdf-image (path &key (page 1) (dpi 96))
+  "MAKE-PDF-IMAGE 的短别名：`.eikon` 页面与文档里写 PDF 引用用这个。
+
+参数与 MAKE-PDF-IMAGE 完全一致；页面白名单里两个名字都登记。
+"
+  (make-pdf-image path :page page :dpi dpi))
+
 (defun pdf-image-stamp (object)
   (let ((path (ignore-errors (merge-pathnames
                               (pathname (pdf-image-path object))
@@ -100,7 +107,7 @@
 
 (defmethod make-load-form ((object pdf-image) &optional environment)
   (declare (ignore environment))
-  `(make-pdf-image
+  `(pdf-image
     ,(api:document-value-form (pdf-image-path object))
     :page ,(api:document-value-form (pdf-image-page object))
     :dpi ,(api:document-value-form (pdf-image-dpi object))))
@@ -124,8 +131,8 @@
               ;; IMG-R3：摘掉 :PDF 屏幕 provider，避免包卸载后 image 还指向本包函数。
               (eikonal.image:unregister-image-format-provider :pdf)))
 
-;;; `.eikon` 页面构造器登记（EF1 §3.6）。
+;;; `.eikon` 页面构造器登记（EF1 §3.6）。旧的 MAKE-PDF-IMAGE 不再登记。
 (eval-when (:load-toplevel :execute)
-  (eikonal.page:define-page-operator 'make-pdf-image
+  (eikonal.page:define-page-operator 'pdf-image
                                      :provider :eikonal.pdf
                                      :documentation "造一个 PDF 页面图片对象。"))
