@@ -20,7 +20,8 @@
 (defun pdf-image (path &key (page 1) (dpi 96))
   "MAKE-PDF-IMAGE 的短别名：`.eikon` 页面与文档里写 PDF 引用用这个。
 
-参数与 MAKE-PDF-IMAGE 完全一致；页面白名单里两个名字都登记。
+`MAKE-PDF-IMAGE` 仍是 Lisp 构造器，但不再是页面操作符：旧页面写 `make-pdf-image` 会得到占位，
+读入时打一次退役告警；迁移脚本见 `tools/migrate-page-dialect.py`。
 "
   (make-pdf-image path :page page :dpi dpi))
 
