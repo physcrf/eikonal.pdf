@@ -1,6 +1,6 @@
 # eikonal.pdf
 
-Read-only PDF page viewer for [eikonal](../eikonal/). 七个可安装包之一；版本/API/系统见
+Read-only PDF page viewer for [eikonal](../eikonal/). 六个可安装包之一；版本/API/系统见
 [eikonal 包索引](../eikonal/documentation/package-index.md)。
 
 Status: **Phase 1 implemented** (2026-10-26). A PDF is opened with `M-x pdf-open`,
@@ -21,8 +21,10 @@ for compatibility.
 
 ## Requirements
 
-- SBCL and the sibling eikonal checkout (`eikonal.api`, `eikonal.clim`,
-  `eikonal.image`).
+- SBCL and the sibling eikonal checkout (`eikonal.api`, `eikonal.clim`).
+  `eikonal.image` 自 MG1（2026-12-03）起随 `../eikonal.eikon/` 分发，系统名不变；
+  从目录归档安装本包时要把 `eikon` 一起装上（`pdf` 清单不声明 eikon 依赖，避免
+  `load-package pdf` 顺带加载 eikon 文档模式；但 ASDF 需要 eikonal.image 系统在盘上）。
 - One of:
   - `poppler-utils` (`pdfinfo` + `pdftoppm`), preferred; or
   - `mupdf-tools` (`mutool`), used when poppler is absent.
