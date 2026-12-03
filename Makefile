@@ -9,7 +9,7 @@ SDL_VIDEODRIVER ?= offscreen
 export SDL_VIDEODRIVER
 TESTS := $(sort $(wildcard tests/check-*.lisp))
 
-.PHONY: test clean
+.PHONY: test docs clean
 
 test:
 	@status=0; \
@@ -20,6 +20,9 @@ test:
 	if [ $$status -eq 0 ]; then echo "==> 全部测试通过"; \
 	else echo "==> 有测试失败"; fi; \
 	exit $$status
+
+docs:
+	python3 tools/check-doc-links.py
 
 clean:
 	rm -rf dist _fasl
