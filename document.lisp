@@ -37,12 +37,7 @@ A test or a user who wants the cache elsewhere binds this before opening a PDF."
 
 SXHASH would be cheaper but is only stable inside one Lisp image, and the cache
 outlives the image."
-  (loop with hash = #xCBF29CE484222325
-        for character across string
-        for byte = (char-code character)
-        do (setf hash (logand #xFFFFFFFFFFFFFFFF
-                              (* (logxor hash byte) #x100000001B3)))
-        finally (return hash)))
+  (eikonal.util:fnv1a-64 string))
 
 (defun pdf-hex-string (integer &optional (width 16))
   "INTEGER in lower-case hex, left-padded to WIDTH characters."

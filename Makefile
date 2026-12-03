@@ -12,17 +12,12 @@ TESTS := $(sort $(wildcard tests/check-*.lisp))
 .PHONY: test docs clean
 
 test:
-	@status=0; \
-	for test in $(TESTS); do \
-	  printf '==> %s\n' "$$test"; \
-	  $(SBCL) --non-interactive --disable-debugger --load "$$test" || status=1; \
-	done; \
-	if [ $$status -eq 0 ]; then echo "==> 全部测试通过"; \
-	else echo "==> 有测试失败"; fi; \
-	exit $$status
+	../eikonal/dev/run-package-tests.sh --repo . --sbcl "$(SBCL)" --mode files
 
 docs:
-	python3 tools/check-doc-links.py
+	@test -f ../eikonal/tools/check-doc-links.py || \
+	  { echo 'docs 需要同级 eikonal checkout'; exit 2; }
+	python3 ../eikonal/tools/check-doc-links.py --root .
 
 clean:
 	rm -rf dist _fasl

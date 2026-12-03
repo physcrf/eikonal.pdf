@@ -16,20 +16,11 @@
 (handler-bind ((warning #'muffle-warning))
   (asdf:load-system "eikonal.pdf"))
 
-(defvar *checks* 0)
-(defvar *failures* 0)
-
-(defun check (name ok &optional detail)
-  (incf *checks*)
-  (unless ok (incf *failures*))
-  (format t "~&@@@ ~:[失败~;通过~] ~a~@[  ~a~]~%" ok name detail))
+(load (merge-pathnames "test-support.lisp"
+                            (uiop:pathname-directory-pathname *load-truename*)))
 
 (defun fixture (name)
   (merge-pathnames (format nil "fixtures/~a" name) *load-truename*))
-
-(defun report-audit (&key label)
-  (format t "~&@@@ ~a检查数 = ~d，失败数 = ~d~%"
-          (or label "") *checks* *failures*))
 
 (let* ((path (fixture "three-pages.pdf"))
        (object (eikonal.image:make-image (namestring path) :page 2))

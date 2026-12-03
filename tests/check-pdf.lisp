@@ -19,8 +19,8 @@
 (handler-bind ((warning #'muffle-warning))
   (asdf:load-system "eikonal.pdf"))
 
-(defvar *checks* 0)
-(defvar *failures* 0)
+(load (merge-pathnames "test-support.lisp"
+                            (uiop:pathname-directory-pathname *load-truename*)))
 
 (defun buffer-elements (buffer)
   "BUFFER 的页面元素：字符串、`:line` 与对象，按节点顺序（与 INSERT-DOCUMENT 同一套）。"
@@ -32,11 +32,6 @@
                   (:line-break :line)
                   (:inline-object (eikonal.document:node-object node))
                   (t (eikonal.document:node-plain-text node)))))
-
-(defun check (name ok &optional detail)
-  (incf *checks*)
-  (unless ok (incf *failures*))
-  (format t "~&@@@ ~:[失败~;通过~] ~a~@[  ~a~]~%" ok name detail))
 
 (defun fixture (name)
   (merge-pathnames (format nil "fixtures/~a" name) *load-truename*))

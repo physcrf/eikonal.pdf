@@ -30,5 +30,20 @@ ROOT (the tool path fence); direct audit calls without ROOT skip that check."
             :page page
             :dpi dpi))))
 
+(defun platform-pdf-page-count (pdf &key root)
+  "Return PDF's page count through the same backend selection as rendering.
+
+ROOT, when given, is the same path fence RENDER uses."
+  (when root
+    (let ((truename (or (probe-file pdf)
+                        (error "PDF 不存在：~a" pdf))))
+      (unless (uiop:subpathp truename (uiop:ensure-directory-pathname root))
+        (error "PDF 不在当前项目目录 ~a 下：~a" root pdf))))
+  (let ((backend (find-pdf-backend)))
+    (unless backend
+      (error "没有可用的 PDF 后端（pdftoppm/mutool）。"))
+    (pdf-page-count (pdf-open-document backend pdf))))
+
 (api:register-platform-provider :pdf-page
-  :render #'platform-render-pdf-page)
+  :render #'platform-render-pdf-page
+  :page-count #'platform-pdf-page-count)

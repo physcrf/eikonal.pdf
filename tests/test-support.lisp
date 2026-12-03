@@ -1,16 +1,3 @@
-;;;; PDF 包测试的公共 check/report；不依赖 eikonal 仓已退役的 dev/audits。
-(cl:in-package #:cl-user)
-
-(defvar *checks* 0)
-(defvar *failures* 0)
-
-(defun check (name ok &optional detail)
-  (incf *checks*)
-  (unless ok
-    (incf *failures*))
-  (format t "~&@@@ ~:[失败~;通过~] ~a~@[  ~a~]~%" ok name detail))
-
-(defun report-audit (&key label)
-  (format t "~&@@@ ~a检查数 = ~d，失败数 = ~d~%"
-          (or label "") *checks* *failures*)
-  (zerop *failures*))
+;;;; PDF 包测试的 check/report：只有一份，来自 core 的 dev/checks/support.lisp。
+;;;; 包仓测试本来就要同级 eikonal checkout，不再本地复制计数器和格式化。
+(load (merge-pathnames "../../eikonal/dev/checks/support.lisp" *load-truename*))
