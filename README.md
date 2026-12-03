@@ -1,6 +1,7 @@
 # eikonal.pdf
 
-Read-only PDF page viewer for [eikonal](../eikonal/).
+Read-only PDF page viewer for [eikonal](../eikonal/). 七个可安装包之一；版本/API/系统见
+[eikonal 包索引](../eikonal/documentation/package-index.md)。
 
 Status: **Phase 1 implemented** (2026-10-26). A PDF is opened with `M-x pdf-open`,
 rendered one page at a time by an external CLI, and displayed as a CLIM pattern in
@@ -53,7 +54,7 @@ M-x load-package pdf
 ```
 
 `M-x install-package` works too, but it expects a directory archive: put/copy
-this checkout under `pdf-0.1.9/` inside one of the package archives
+this checkout under `pdf-1.0.0/` inside one of the package archives
 (`~/.eikonal.d/archives/<name>/`) first. Plain `(asdf:load-system "eikonal.pdf")`
 remains the shortest path during development.
 

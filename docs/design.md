@@ -76,8 +76,8 @@ eikonal.pdf/
 
 ```lisp
 (:name "pdf"
- :version "0.1.9"
- :api-version 3
+ :version "1.0.0"
+ :api-version 13
  :kind :runtime
  :description "Read-only PDF viewer for eikonal"
  :systems ("eikonal.pdf")
