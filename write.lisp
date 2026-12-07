@@ -12,23 +12,44 @@
                (#\) (write-string "\\)" out))
                (t (write-char (if (< (char-code char) 128) char #\?) out))))))
 
+(defun %pdf-frame-ops (layout page &key (margin 48))
+  "卡片/表格/代码块的边框：在文本之前画，PDF 里也有框（DO1.5）。"
+  (let ((out (make-string-output-stream))
+        (y0 (api:page-y0 page))
+        (y1 (eikonal.typesetting:page-y1 page)))
+    (format out "0.80 0.80 0.80 RG 1 w~%")
+    (eikonal.typesetting:map-box-tree
+     layout
+     (lambda (box x y line)
+       (declare (ignore line))
+       (when (and (typep box 'eikonal.typesetting:block-box)
+                  (member (eikonal.typesetting:block-box-kind box) '(:card :table :code))
+                  (< y y1)
+                  (< y0 (+ y (api:box-height box) (api:box-depth box))))
+         (let* ((height (+ (api:box-height box) (api:box-depth box)))
+                (bottom (- 792 margin y height)))
+           (format out "~,2f ~,2f ~,2f ~,2f re S~%"
+                   (+ margin x) bottom (api:box-width box) height)))))
+    (get-output-stream-string out)))
+
 (defun %pdf-content (layout page &key (margin 48))
   "把一页的 line-box/text-box 变成 PDF 文本操作符。"
   (let ((out (make-string-output-stream))
         (y-offset (api:page-y0 page)))
+    (write-string (%pdf-frame-ops layout page :margin margin) out)
     (format out "BT /F1 12 Tf~%")
-    (loop for line-index from (api:page-start-line page)
-            below (api:page-end-line page)
-          for line = (aref (api:layout-lines layout) line-index)
-          do (dolist (box (api:line-box-boxes line))
-               (when (typep box 'api:text-box)
-                 (let ((x (+ margin (api:box-x box)))
-                       (y (- 792 margin
-                             (- (+ (api:line-box-y line)
-                                   (api:line-box-ascent line))
-                                y-offset))))
-                   (format out "1 0 0 1 ~,2f ~,2f Tm (~a) Tj~%"
-                           x y (%pdf-escape (api:text-box-string box)))))))
+    ;; 递归取文字盒：卡片/表格里的文字是嵌套块，不能只看行盒的直接子盒。
+    (eikonal.typesetting:map-box-tree
+     layout
+     (lambda (box x y line)
+       (declare (ignore line))
+       (when (and (typep box 'api:text-box)
+                  (<= y-offset y (eikonal.typesetting:page-y1 page)))
+         (let ((pdf-x (+ margin x))
+               (pdf-y (- 792 margin
+                         (- (+ y (api:box-height box)) y-offset))))
+           (format out "1 0 0 1 ~,2f ~,2f Tm (~a) Tj~%"
+                   pdf-x pdf-y (%pdf-escape (api:text-box-string box)))))))
     (format out "ET~%")
     (get-output-stream-string out)))
 

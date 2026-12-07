@@ -24,6 +24,24 @@
                   (plusp (file-length in)))))
     (ignore-errors (delete-file path))))
 
+(let* ((path (merge-pathnames "eikonal-card-sample.pdf"
+                              (uiop:temporary-directory)))
+       (card (eikonal.document:make-block
+              :card (list (eikonal.document:make-text-run "card text"))))
+       (document (eikonal.document:make-simple-document :nodes (list card)))
+       (pages (pdf:write-text-pdf path document))
+       (raw (with-open-file (in path :external-format :ascii)
+              (let ((text (make-string (file-length in))))
+                (read-sequence text in)
+                text))))
+  (unwind-protect
+       (progn
+         (check "卡片文档有页" (plusp pages))
+         (check "PDF 里有卡片边框操作符" (search "re S" raw))
+         (check "PDF 里仍有卡片文字（分盒输出）"
+                (and (search "card" raw) (search "text" raw))))
+    (ignore-errors (delete-file path))))
+
 (unless (report-audit :label "PDF 导出检查") (uiop:quit 1))
 (format t "@@@ PDF-WRITE-OK~%")
 (finish-output)
