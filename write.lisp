@@ -121,3 +121,43 @@
                      (dolist (box boxes)
                        (write-string (cdr box) text))))))))
     path))
+
+
+(defun %xml-escape (string)
+  (with-output-to-string (out)
+    (loop for char across string
+          do (case char
+               (#\& (write-string "&amp;" out))
+               (#\< (write-string "&lt;" out))
+               (#\> (write-string "&gt;" out))
+               (#\" (write-string "&quot;" out))
+               (t (write-char char out))))))
+
+(defun write-svg (path document &key (width 516) (margin 24))
+  "把 DOCUMENT 排成简单 SVG：块盒画矩形边框，text-box 画 <text>（DO1.5）。"
+  (let* ((metrics (eikonal.typesetting:make-fixed-metrics))
+         (layout (api:typeset-document document metrics :width width))
+         (height (+ (eikonal.typesetting:layout-height layout) (* 2 margin))))
+    (with-open-file (out path :direction :output :if-exists :supersede
+                              :external-format :utf-8)
+      (format out "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"~d\" height=\"~,1f\" viewBox=\"0 0 ~d ~,1f\">~%"
+              (+ width (* 2 margin)) height (+ width (* 2 margin)) height)
+      (format out "<rect width=\"100%\" height=\"100%\" fill=\"white\"/>~%")
+      (eikonal.typesetting:map-box-tree
+       layout
+       (lambda (box x y line)
+         (declare (ignore line))
+         (cond
+           ((and (typep box 'eikonal.typesetting:block-box)
+                 (member (eikonal.typesetting:block-box-kind box)
+                         '(:card :table :code)))
+            (format out "<rect x=\"~,2f\" y=\"~,2f\" width=\"~,2f\" height=\"~,2f\" fill=\"none\" stroke=\"#cccccc\"/>~%"
+                    (+ margin x) (+ margin y)
+                    (api:box-width box)
+                    (+ (api:box-height box) (api:box-depth box))))
+           ((typep box 'api:text-box)
+            (format out "<text x=\"~,2f\" y=\"~,2f\" font-family=\"monospace\" font-size=\"12\">~a</text>~%"
+                    (+ margin x) (+ margin y (api:box-height box))
+                    (%xml-escape (api:text-box-string box)))))))
+      (format out "</svg>~%"))
+    path))

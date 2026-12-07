@@ -61,6 +61,24 @@
                          raw))))
     (ignore-errors (delete-file path))))
 
+(let* ((path (merge-pathnames "eikonal-card.svg"
+                              (uiop:temporary-directory)))
+       (card (eikonal.document:make-block
+              :card (list (eikonal.document:make-text-run "svg <card>"))))
+       (document (eikonal.document:make-simple-document :nodes (list card))))
+  (unwind-protect
+       (progn
+         (pdf:write-svg path document)
+         (let ((raw (with-open-file (in path :external-format :utf-8)
+                      (let ((text (make-string (file-length in))))
+                        (read-sequence text in)
+                        text))))
+           (check "SVG 有根元素" (search "<svg" raw))
+           (check "SVG 有卡片边框" (search "<rect" raw))
+           (check "SVG 文字已转义" (and (search "&lt;card&gt;" raw)
+                                       (not (search "<card>" raw))))))
+    (ignore-errors (delete-file path))))
+
 (unless (report-audit :label "PDF 导出检查") (uiop:quit 1))
 (format t "@@@ PDF-WRITE-OK~%")
 (finish-output)

@@ -23,6 +23,7 @@
    #:pdf-page-size
    #:write-text-pdf
    #:write-plain-text
+   #:write-svg
    #:pdf-render-page
    #:pdf-backend-metadata
    #:pdf-backend-render-page
