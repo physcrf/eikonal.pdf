@@ -133,7 +133,7 @@ no longer reaches into esclados."
   (let* ((frame (and frame (%usable-frame-p frame) frame))
          (path (pdf-document-path document))
          (base-name (format nil "*PDF: ~a*" (file-namestring path)))
-         (buffer (api:make-empty-standard-buffer)))
+         (buffer (eikonal.base:make-empty-text-buffer)))
     (setf (api:buffer-name buffer)
           (api:unique-buffer-name frame base-name))
     (setf (pdf-buffer-document buffer) document
