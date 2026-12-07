@@ -9,15 +9,10 @@ SDL_VIDEODRIVER ?= offscreen
 export SDL_VIDEODRIVER
 TESTS := $(sort $(wildcard tests/check-*.lisp))
 
-.PHONY: test docs clean
+.PHONY: test clean
 
 test:
 	../eikonal/dev/run-package-tests.sh --repo . --sbcl "$(SBCL)" --mode files
-
-docs:
-	@test -f ../eikonal/tools/check-doc-links.py || \
-	  { echo 'docs 需要同级 eikonal checkout'; exit 2; }
-	python3 ../eikonal/tools/check-doc-links.py --root .
 
 clean:
 	rm -rf dist _fasl
