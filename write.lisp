@@ -93,3 +93,31 @@
           (format out "trailer~%<< /Size ~d /Root 1 0 R >>~%startxref~%~d~%%%%EOF~%"
                   (1+ max-id) xref))))
     page-count))
+
+
+(defun write-plain-text (path document &key (width 80))
+  "把 DOCUMENT 排成纯文本写 PATH；块盒只出文字，不出框/黑方块（DO1.5）。"
+  (let* ((metrics (eikonal.typesetting:make-fixed-metrics))
+         (layout (api:typeset-document document metrics :width width))
+         (texts (make-hash-table :test #'eq))
+         (order '()))
+    (eikonal.typesetting:map-box-tree
+     layout
+     (lambda (box x y line)
+       (declare (ignore y))
+       (when (and line (typep box 'api:text-box))
+         (unless (gethash line texts)
+           (push line order))
+         (push (cons (api:box-x box) (api:text-box-string box))
+               (gethash line texts)))))
+    (with-open-file (out path :direction :output :if-exists :supersede
+                              :external-format :utf-8)
+      (dolist (line (nreverse order))
+        (let ((boxes (sort (copy-list (gethash line texts)) #'< :key #'car)))
+          (format out "~a~%"
+                  (string-right-trim
+                   " "
+                   (with-output-to-string (text)
+                     (dolist (box boxes)
+                       (write-string (cdr box) text))))))))
+    path))

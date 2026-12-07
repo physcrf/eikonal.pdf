@@ -42,6 +42,25 @@
                 (and (search "card" raw) (search "text" raw))))
     (ignore-errors (delete-file path))))
 
+(let* ((path (merge-pathnames "eikonal-card.txt"
+                              (uiop:temporary-directory)))
+       (card (eikonal.document:make-block
+              :card (list (eikonal.document:make-text-run "plain card"))))
+       (document (eikonal.document:make-simple-document :nodes (list card))))
+  (unwind-protect
+       (progn
+         (pdf:write-plain-text path document)
+         (let ((raw (with-open-file (in path :external-format :utf-8)
+                      (let ((text (make-string (file-length in))))
+                        (read-sequence text in)
+                        text))))
+           (check "纯文本导出含卡片文字" (search "plain card" raw))
+           (check "纯文本不含控制字符（黑方块来源）"
+                  (every (lambda (char) (or (>= (char-code char) 32)
+                                            (member char '(#\Newline #\Return #\Tab))))
+                         raw))))
+    (ignore-errors (delete-file path))))
+
 (unless (report-audit :label "PDF 导出检查") (uiop:quit 1))
 (format t "@@@ PDF-WRITE-OK~%")
 (finish-output)

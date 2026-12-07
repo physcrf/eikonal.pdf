@@ -22,6 +22,7 @@
    #:pdf-page-count
    #:pdf-page-size
    #:write-text-pdf
+   #:write-plain-text
    #:pdf-render-page
    #:pdf-backend-metadata
    #:pdf-backend-render-page
