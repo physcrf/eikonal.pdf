@@ -9,10 +9,15 @@ SDL_VIDEODRIVER ?= offscreen
 export SDL_VIDEODRIVER
 TESTS := $(sort $(wildcard tests/check-*.lisp))
 
-.PHONY: test clean
+.PHONY: test clean dist
 
 test:
 	../eikonal/dev/run-package-tests.sh --repo . --sbcl "$(SBCL)" --mode files
 
 clean:
 	rm -rf dist _fasl
+
+dist:
+	rm -rf dist/$(NAME)-$(VERSION)
+	mkdir -p dist/$(NAME)-$(VERSION)
+	cp -R eikonal-package.sexp *.asd *.lisp README.md docs tests dist/$(NAME)-$(VERSION)/
