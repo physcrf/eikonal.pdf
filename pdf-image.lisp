@@ -115,8 +115,14 @@
 
 (defmethod api:document-object-kind ((object pdf-image)) :pdf-image)
 
-(defmethod api:document-object-plain-text ((object pdf-image))
+(defmethod api:document-object-display-text ((object pdf-image))
+  "PDF 页在渲染文本里的样子（CM3 T5：显示投影，不是正文内容）。"
   (format nil "[pdf: ~a p~d]" (pdf-image-path object) (pdf-image-page object)))
+
+(defmethod api:document-object-plain-text ((object pdf-image))
+  "PDF 页不是文档正文文字：content 投影为空。"
+  (declare (ignore object))
+  "")
 
 (eikonal.clim:define-presentation-type pdf-image-type ()
   :inherit-from t)
