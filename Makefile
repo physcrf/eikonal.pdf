@@ -20,4 +20,4 @@ clean:
 dist:
 	rm -rf dist/$(NAME)-$(VERSION)
 	mkdir -p dist/$(NAME)-$(VERSION)
-	cp -R eikonal-package.sexp *.asd *.lisp README.md docs tests dist/$(NAME)-$(VERSION)/
+	cp -R eikonal-package.sexp *.asd *.lisp README.md tests dist/$(NAME)-$(VERSION)/
