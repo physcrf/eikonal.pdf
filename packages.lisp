@@ -87,6 +87,7 @@
 
    ;; pdf-image: lightweight page reference for documents
    #:pdf-image
+   #:pdf
    #:make-pdf-image
    #:pdf-image-path
    #:pdf-image-page

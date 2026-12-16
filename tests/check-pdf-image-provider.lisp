@@ -65,6 +65,10 @@
            (and (eq edited object)
                 (= 3 (eikonal.image:image-object-page object))))))
 
+(check "页面构造器是 PDF，PDF-IMAGE 不再是页面操作符"
+       (and (eikonal.page:page-operator-p 'pdf:pdf)
+            (not (eikonal.page:page-operator-p 'pdf:pdf-image))))
+
 (report-audit :label "PDF image provider 检查")
 (finish-output)
 (uiop:quit (if (zerop *failures*) 0 1))

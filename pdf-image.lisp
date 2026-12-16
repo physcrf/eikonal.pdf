@@ -18,12 +18,16 @@
   (make-instance 'pdf-image :path path :page page :dpi dpi))
 
 (defun pdf-image (path &key (page 1) (dpi 96))
-  "MAKE-PDF-IMAGE 的短别名：`.eikon` 页面与文档里写 PDF 引用用这个。
+  "MAKE-PDF-IMAGE 的 Lisp 短构造器。
 
 `MAKE-PDF-IMAGE` 仍是 Lisp 构造器，但不再是页面操作符：旧页面写 `make-pdf-image` 会得到占位，
 读入时打一次退役告警；迁移脚本见 `tools/migrate-page-dialect.py`。
 "
   (make-pdf-image path :page page :dpi dpi))
+
+(defun pdf (path &key (page 1) (dpi 96))
+  "页面写法 `(pdf PATH :page N :dpi D)` 的构造器；Lisp 侧仍可用 PDF-IMAGE。"
+  (pdf-image path :page page :dpi dpi))
 
 (defun pdf-image-stamp (object)
   (let ((path (ignore-errors (merge-pathnames
@@ -108,7 +112,7 @@
 
 (defmethod make-load-form ((object pdf-image) &optional environment)
   (declare (ignore environment))
-  `(pdf-image
+  `(pdf
     ,(api:document-value-form (pdf-image-path object))
     :page ,(api:document-value-form (pdf-image-page object))
     :dpi ,(api:document-value-form (pdf-image-dpi object))))
@@ -138,8 +142,8 @@
               ;; IMG-R3：摘掉 :PDF 屏幕 provider，避免包卸载后 image 还指向本包函数。
               (eikonal.image:unregister-image-format-provider :pdf)))
 
-;;; `.eikon` 页面构造器登记（EF1 §3.6）。旧的 MAKE-PDF-IMAGE 不再登记。
+;;; `.eikon` 页面构造器登记（EF1 §3.6）。页面写 `(pdf …)`。
 (eval-when (:load-toplevel :execute)
-  (eikonal.page:define-page-operator 'pdf-image
+  (eikonal.page:define-page-operator 'pdf
                                      :provider :eikonal.pdf
                                      :documentation "造一个 PDF 页面图片对象。"))

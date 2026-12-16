@@ -12,8 +12,8 @@
   本包负责校验/渲染并在 teardown 时反注册。
 - 注册 `:PDF` 屏幕 provider（`image-provider.lisp`），使
   `(make-image "paper.pdf" :page N)` 成为 `eikonal.image:image-object`；
-  `.eikon` 页面使用 `pdf-image` 短构造器，兼容构造器 `make-pdf-image` 不再是页面
-  操作符。
+  `.eikon` 页面写法是 `(pdf …)`；Lisp 侧仍用 `pdf-image` / `make-pdf-image`
+  构造对象。
 - 渲染后端：优先 `poppler-utils`（`pdfinfo` + `pdftoppm`），回退 `mupdf-tools`
   （`mutool`）；真正显示像素需要可选 CLIM 位图扩展 `eikonal.clim.bitmaps`。
 - 本包清单不声明 eikon 依赖，避免加载 pdf 包时顺带加载 eikon 文档模式；ASDF 需要
