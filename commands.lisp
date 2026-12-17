@@ -441,6 +441,38 @@ no debugger), which is exactly what a corrupt PDF must not do."
        (t
         (pdf-open-external (pdf-resolve-input-path input)))))))
 
+(defun pdf-default-export-path (document)
+  "当前文档的默认 PDF 输出路径：文档同目录 `<basename>.pdf`。"
+  (let ((path (ignore-errors (eikonal.document:document-pathname document))))
+    (if (and path (plusp (length (namestring path))))
+        (let ((directory (uiop:pathname-directory-pathname path))
+              (base (or (pathname-name path) "document")))
+          (merge-pathnames (format nil "~a.pdf" base) directory))
+        (merge-pathnames "eikonal.pdf" (user-homedir-pathname)))))
+
+(api:define-command (com-pdf-export :name "pdf-export"
+                                    :command-table api:global-table) ()
+  "Export the current document as a native PDF."
+  (%with-pdf-errors
+   (let* ((session (api:current-document-session))
+          (document (and session (api:session-document session))))
+     (unless document
+       (error 'pdf-error :message "当前没有可导出的文档。"))
+     (let* ((default (namestring (pdf-default-export-path document)))
+            (input (api:read-minibuffer-line
+                    (eikonal.clim:frame-standard-input
+                     eikonal.clim:*application-frame*)
+                    "PDF 输出路径: "
+                    :default default)))
+       (cond ((null input)
+              (api:display-message "取消。"))
+             ((zerop (length (string-trim '(#\Space #\Tab) input)))
+              (api:display-message "没有输入路径，取消。"))
+             (t
+              (let* ((path (pdf-resolve-input-path input))
+                     (written (write-pdf document path)))
+                (api:display-message "已导出 PDF：~a" (namestring written)))))))))
+
 (api:define-command (com-pdf-next-page :name "pdf-next-page"
                                        :command-table api:global-table) ()
   (%with-pdf-errors (pdf-next-page)))

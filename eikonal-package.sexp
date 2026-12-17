@@ -2,14 +2,15 @@
  :version "1.0.0"
  :api-version 13
  :kind :runtime
- :description "Read-only PDF viewer for eikonal"
- :summary "只读 PDF 页面查看器"
+ :description "PDF viewer and native PDF exporter for eikonal"
+ :summary "PDF 查看与原生导出"
  :systems ("eikonal.pdf")
  :entry-system "eikonal.pdf"
  :requires ()
  :provides (:modes ("pdf-mode")
             :file-types ())
- :commands (com-pdf-fit-width
+ :commands (com-pdf-export
+            com-pdf-fit-width
             com-pdf-goto-page
             com-pdf-next-page
             com-pdf-open

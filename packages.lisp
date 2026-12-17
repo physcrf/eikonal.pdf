@@ -3,11 +3,22 @@
 (cl:defpackage #:pdf
   (:use #:common-lisp)
   (:local-nicknames
-   (#:api #:eikonal.editor.api))
+   (#:api #:eikonal.editor.api)
+   (#:clim #:eikonal.clim)
+   (#:clime #:eikonal.clim.extensions)
+   (#:ts #:eikonal.typesetting)
+   (#:tsclim #:eikonal.typesetting.clim)
+   (#:doc #:eikonal.document)
+   (#:export #:eikonal.export)
+   (#:climi #:eikonal.clim.internals))
 
   (:export
    ;; backend protocol and conditions
    #:pdf-error
+   #:pdf-write-error
+   #:pdf-write-error-message
+   #:pdf-write-error-stage
+   #:pdf-write-error-object
    #:pdf-error-message
    #:pdf-backend-unavailable
    #:pdf-open-error
@@ -21,6 +32,7 @@
    #:pdf-close-document
    #:pdf-page-count
    #:pdf-page-size
+   #:write-pdf
    #:write-text-pdf
    #:write-plain-text
    #:write-svg

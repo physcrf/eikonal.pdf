@@ -15,8 +15,13 @@
                "eikonal.image"
                "eikonal.editor.api"
                "eikonal.typesetting"
+               "eikonal.typesetting.clim"
+               "eikonal.export"
+               "eikonal.clim.raster-image"
+               "eikonal.theme"
                "eikonal.clim"
                "eikonal.text.editing"
+               "salza2"
                "bordeaux-threads")
   :serial t
   :components ((:file "packages")
@@ -30,5 +35,11 @@
                (:file "platform")
                (:file "external")
                (:file "mode")
+               (:file "pdf-writer")
+               (:file "pdf-graphics")
+               (:file "pdf-fonts")
+               (:file "pdf-images")
+               (:file "pdf-records")
+               (:file "pdf-export")
                (:file "write")
                (:file "commands")))
