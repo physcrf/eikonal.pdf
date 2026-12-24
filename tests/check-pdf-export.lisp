@@ -35,6 +35,37 @@
                         :ignore-error-status t)
     (error () nil)))
 
+(defun pgm-token (stream)
+  "Read one whitespace-delimited PGM header token, skipping # comments."
+  (let ((bytes '()))
+    (loop
+      (let ((byte (read-byte stream nil nil)))
+        (cond ((null byte)
+               (return (coerce (mapcar #'code-char (nreverse bytes)) 'string)))
+              ((= byte 35)                 ; # comment: skip through newline
+               (loop for next = (read-byte stream nil nil)
+                     until (or (null next) (= next 10))))
+              ((member byte '(9 10 13 32))
+               (when bytes
+                 (return (coerce (mapcar #'code-char (nreverse bytes))
+                                 'string))))
+              (t (push byte bytes)))))))
+
+(defun pgm-ink-pixel-count (path)
+  "Count non-white pixels of a binary PGM (P5), or NIL if it is not readable."
+  (handler-case
+      (with-open-file (in path :element-type '(unsigned-byte 8))
+        (let ((magic (pgm-token in))
+              (width (parse-integer (pgm-token in)))
+              (height (parse-integer (pgm-token in)))
+              (maxval (parse-integer (pgm-token in))))
+          (when (and (string= magic "P5") (= maxval 255))
+            (let ((pixels (make-array (* width height)
+                                      :element-type '(unsigned-byte 8))))
+              (read-sequence pixels in)
+              (count-if (lambda (pixel) (< pixel 250)) pixels)))))
+    (error () nil)))
+
 (defun make-formula ()
   (let* ((tex (find-package "EIKONAL.MATH.TYPESETTING"))
          (mkchar (intern "MAKE-MCHAR" tex))
@@ -221,6 +252,35 @@
   (check "M-x pdf-export 命令已定义"
          (let ((symbol (find-symbol "COM-PDF-EXPORT" "PDF")))
            (and symbol (fboundp symbol))))
+  ;; 旧实现用 STRING-RIGHT-TRIM 裁小数末尾的 0，会把 460.000 写成 46，
+  ;; 公式轮廓坐标正好命中这种值时页面上就会凭空出现贯穿页面的细线。
+  (check "PDF 数字格式不丢整数部分末尾的 0"
+         (and (string= (pdf::pdf-bin 460.0004d0) "460")
+              (string= (pdf::pdf-bin 280.0004d0) "280")
+              (string= (pdf::pdf-bin 460.104d0) "460.104")
+              (string= (pdf::pdf-bin 0.5d0) "0.5")))
+  ;; 公式字形是轮廓 record，不是文本/矩形；只导出分数横线不算成功。
+  ;; x=a+b 没有分数线，修复前整页为空白。
+  (let* ((formula (eikonal.math:math
+                   (eikonal.math:latex-string->node "x=a+b")))
+         (formula-document
+           (eikonal.document:make-simple-document
+            :nodes (list (eikonal.document:make-inline-object formula))))
+         (formula-pdf (merge-pathnames "formula-only.pdf" *test-root*))
+         (formula-pgm (merge-pathnames "formula-only.pgm" *test-root*))
+         (drawn (progn
+                  (pdf:write-pdf formula-document formula-pdf)
+                  (uiop:run-program
+                   (list "mutool" "draw" "-F" "pgm" "-r" "72"
+                         "-o" (namestring formula-pgm)
+                         (namestring formula-pdf))
+                   :output :string :error-output :string
+                   :ignore-error-status t)
+                  (pgm-ink-pixel-count formula-pgm))))
+    (check "公式字形写进了 PDF（不是只有分数线）"
+           (and (numberp drawn) (> drawn 20)))
+    (ignore-errors (delete-file formula-pdf))
+    (ignore-errors (delete-file formula-pgm)))
   ;; 依赖边界：ASDF 不依赖 cl-pdf。
   (let ((asd (namestring (merge-pathnames "../eikonal.pdf.asd"
                                           *load-truename*))))

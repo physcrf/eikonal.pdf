@@ -35,8 +35,19 @@
     (cond
       ((not (realp value)) "0")
       ((= value (fround value)) (format nil "~d" (round value)))
-      (t (let ((text (format nil "~,3f" value)))
-           (string-right-trim '(#\0 #\.) text))))))
+      (t (let* ((text (format nil "~,3f" value))
+                (dot (position #\. text)))
+           ;; 只能裁小数部分末尾的 0："460.000" 必须写成 460，不能像旧的
+           ;; STRING-RIGHT-TRIM 那样把整数部分末尾的 0 也裁掉、写成 46。
+           (if dot
+               (let ((end (length text)))
+                 (loop while (and (> end (1+ dot))
+                                  (char= (char text (1- end)) #\0))
+                       do (decf end))
+                 (when (= end (1+ dot))
+                   (decf end))
+                 (subseq text 0 end))
+               text))))))
 
 (defun pdf-css-color->rgb (ink &optional (fallback 0.0))
   "CLIM ink → (values r g b alpha)，以 0..1 表示。"

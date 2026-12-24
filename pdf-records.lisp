@@ -283,6 +283,31 @@ OFFSETS（可选）是 TEXT-BOX 自带的每字符 x；给了就严格按它摆�
                           (pdf-image-entry-width entry)
                           (pdf-image-entry-height entry))))
 
+(defun pdf-emit-outline-contours-record (state page context record contours)
+  "公式轮廓记录 → 一个非零环绕填充的 PDF 路径。
+
+公式字形在录制流上是一整条 OUTLINE-CONTOURS-OUTPUT-RECORD（一个字形一条，
+多轮廓字形也只有一条记录）。轮廓坐标已在录制时变换到流坐标；多条轮廓必须
+一次填充（与 SVG 导出的 fill-rule=\"nonzero\" 一致），否则 x 这类笔画相交的
+字形会被错误的填充规则挖空。"
+  (declare (ignore state))
+  (let* ((ink (or (ignore-errors (climi::graphics-state-ink record))
+                  clim:+black+))
+         (height (pdf-export-page-height page)))
+    (when (pdf-ink-visible-p ink)
+      (pdf-set-fill-color context ink)
+      (dolist (contour contours)
+        (let ((length (length contour)))
+          (when (plusp length)
+            (loop for index from 0 below length by 2
+                  for x = (aref contour index)
+                  for y = (aref contour (1+ index))
+                  do (if (zerop index)
+                         (pdf-move-to context x (- height y))
+                         (pdf-line-to context x (- height y))))
+            (pdf-close-path context))))
+      (pdf-fill-path context))))
+
 (defun pdf-emit-record (state page context record)
   "把一条 CLIM output record 翻成 PDF 内容。"
   (typecase record
@@ -311,9 +336,12 @@ OFFSETS（可选）是 TEXT-BOX 自带的每字符 x；给了就严格按它摆�
     (climi::draw-pattern-output-record
      (pdf-emit-pattern-record state page context record))
     (t
-     (clim:map-over-output-records
-      (lambda (child) (pdf-emit-record state page context child))
-      record)))
+     (let ((contours (export:outline-contours-output-record-contours record)))
+       (if contours
+           (pdf-emit-outline-contours-record state page context record contours)
+           (clim:map-over-output-records
+            (lambda (child) (pdf-emit-record state page context child))
+            record)))))
   nil)
 
 ;;; ---------------------------------------------------------------------------
@@ -571,4 +599,3 @@ OFFSETS（可选）是 TEXT-BOX 自带的每字符 x；给了就严格按它摆�
             (setf (gethash path targets)
                   (list (pdf-export-page-index page) y))))))
     box))
-

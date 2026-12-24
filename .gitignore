@@ -1,0 +1,6 @@
+tests/tmp/
+tests/*.out
+*.fasl
+
+# 本地打包产物（make dist 生成）
+/dist/
