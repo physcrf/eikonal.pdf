@@ -5,6 +5,7 @@
 ;;;; shown as CLIM patterns.  A future object-level pdf-kit backend can replace
 ;;;; BACKEND-CLI without changing the UI.
 (defsystem "eikonal.pdf"
+  :version "1.0.0"
   :license "BSD"
   :description "Read-only PDF viewer for eikonal"
   ;; Everything goes through EIKONAL.EDITOR.API and CLIM: SHOW-BUFFER /
@@ -12,6 +13,7 @@
   ;; v12, so neither EIKONAL.EDITOR nor the vendored ESCLADOS internals are
   ;; direct dependencies any more.
   :depends-on ("eikonal.api"
+               "eikonal.base"
                "eikonal.image"
                "eikonal.editor.api"
                "eikonal.typesetting"

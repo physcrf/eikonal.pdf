@@ -139,6 +139,8 @@
               (declare (ignore descriptor))
               (api:unregister-document-object-kind :pdf-image)
               (api:unregister-platform-provider :pdf-page)
+              ;; 路径分派：摘掉 .pdf 的文件打开器。
+              (eikonal.base:unregister-file-opener '("pdf"))
               ;; IMG-R3：摘掉 :PDF 屏幕 provider，避免包卸载后 image 还指向本包函数。
               (eikonal.image:unregister-image-format-provider :pdf)))
 

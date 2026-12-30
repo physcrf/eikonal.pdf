@@ -220,6 +220,11 @@ file changed on disk since it was read, the document and page are refreshed."
         (api:display-message "~a" (pdf-page-status-string buffer))
         buffer))))
 
+;;; `eikonal file.pdf` and `C-x C-f` go through the generic file opener registry;
+;;; without this the core reads the PDF as UTF-8 text and falls back to an empty
+;;; scratch buffer.
+(eikonal.base:register-file-opener '("pdf") #'pdf-open)
+
 ;;; ---------------------------------------------------------------------------
 ;;; Navigation / zoom
 ;;; ---------------------------------------------------------------------------

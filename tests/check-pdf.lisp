@@ -333,6 +333,11 @@
 (check "pdf-mode 已登记"
        (not (null (eikonal.editor.api:find-mode "pdf-mode"))))
 (check "pdf-open 命令已定义" (fboundp 'pdf::com-pdf-open))
+(check "pdf 路径分派给查看器"
+       (let ((opener (eikonal.base:find-file-opener-for-pathname
+                      (fixture "one-page.pdf"))))
+         (and (functionp opener)
+              (eq (symbol-function 'pdf:pdf-open) opener))))
 (check "pdf-next-page 命令已定义" (fboundp 'pdf::com-pdf-next-page))
 (check "命令表存在"
        (not (null (eikonal.clim:find-command-table 'pdf:pdf-mode-table
